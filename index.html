@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tool Kit: Bodyfat Calculator - Coach Chris</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons for UI elements -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        /* Import custom fonts for branding */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Oswald:wght@400;500;700&display=swap');
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #000000; /* Dark Theme Background */
+            color: #ffffff;
+        }
+
+        .font-brand {
+            font-family: 'Oswald', sans-serif;
+        }
+
+        /* Input styling for the dark theme */
+        input, select {
+            background-color: #111111;
+            border: 1px solid #333333;
+            color: #ffffff;
+            padding: 0.75rem;
+            border-radius: 0.25rem;
+            transition: border-color 0.2s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #ffffff;
+        }
+        
+        /* Hide number input spinners */
+        input[type="number"]::-webkit-outer-spin-button,
+        input[type="number"]::-webkit-inner-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type="number"] {
+            -moz-appearance: textfield;
+        }
+        
+        /* Transition for Hip Input (Conditional visibility for Female) */
+        .input-group-transition {
+            transition: max-height 0.5s ease-in-out, opacity 0.3s ease-in-out, padding-top 0.5s ease-in-out;
+            overflow: hidden;
+            max-height: 0;
+            opacity: 0;
+            padding-top: 0; 
+        }
+        .input-group-transition.active {
+            max-height: 150px; /* Sufficient height for content */
+            opacity: 1;
+            padding-top: 1rem; 
+        }
+        
+        /* Custom modal animation */
+        .modal-fade-in {
+            opacity: 1;
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center relative">
+
+    <header class="w-full max-w-md px-6 py-8 flex justify-between items-start">
+        <div class="flex flex-col select-none">
+            <h1 class="font-brand font-bold text-4xl leading-none tracking-wide text-white mb-1">COACH CHRIS</h1>
+            <h2 class="font-brand font-bold text-lg leading-none text-gray-400 mb-[2px]">CIRCULAR ROOTS COACHING</h2>
+            <h3 class="font-brand font-bold text-lg leading-none text-gray-600">TRAIN UNCNVNTNL</h3>
+        </div>
+        
+        <button class="text-white pt-1" aria-label="Menu">
+            <i data-lucide="scan" class="w-8 h-8"></i>
+        </button>
+    </header>
+
+    <main class="w-full max-w-md px-6 flex-grow pb-12">
+        <div class="w-full p-0 pt-4 overflow-y-auto h-full">
+            <h2 class="font-brand text-4xl uppercase tracking-widest font-bold mb-4 text-center">Bodyfat Calculator</h2>
+            <p class="text-center text-sm text-gray-400 mb-6">Uses the US Navy Body Fat Formula.</p>
+
+            <!-- Unit System Toggle -->
+            <div class="flex justify-between items-center space-x-3 mb-6 p-3 rounded-lg bg-[#111111] border border-[#333333]">
+                <span class="text-sm font-bold uppercase text-white">Unit System:</span>
+                <div class="flex items-center space-x-1">
+                    <span id="unit-label-metric" class="text-sm font-bold text-white">Metric</span>
+                    <button type="button" id="master-toggle" class="relative inline-flex flex-shrink-0 h-6 w-11 border-2 border-transparent rounded-full cursor-pointer transition-colors ease-in-out duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-white bg-gray-600" role="switch" aria-checked="false">
+                        <span class="pointer-events-none inline-block h-5 w-5 rounded-full bg-white shadow transform ring-0 transition ease-in-out duration-200 translate-x-0"></span>
+                    </button>
+                    <span id="unit-label-imperial" class="text-sm font-medium text-gray-400">Imperial</span>
+                </div>
+            </div>
+
+            <!-- Calculation Form -->
+            <form id="calculator-form" class="space-y-4">
+                
+                <label class="block">
+                    <span class="text-sm font-bold block mb-1">Gender</span>
+                    <select id="gender" required class="w-full">
+                        <option value="">Select Gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                    </select>
+                </label>
+                
+                <!-- Weight Input -->
+                <label class="block">
+                    <span class="text-sm font-bold block mb-1">Weight (<span id="weight-unit-label">kg</span>)</span>
+                    <div id="weight_kg_group">
+                        <input type="number" id="weight_kg" min="30" max="300" step="0.1" placeholder="e.g. 80.5 kg" class="w-full">
+                    </div>
+                    <div id="weight_lbs_group" class="hidden">
+                        <input type="number" id="weight_lbs" min="66" max="660" step="0.1" placeholder="e.g. 177.5 lbs" class="w-full">
+                    </div>
+                </label>
+
+                <!-- Height Input -->
+                <label class="block">
+                    <span class="text-sm font-bold block mb-1">Height (<span id="height-unit-label">cm</span>)</span>
+                    <div id="height_cm_group">
+                        <input type="number" id="height_cm" min="100" max="250" placeholder="e.g. 180 cm" class="w-full">
+                    </div>
+                    <div id="height_ft_in_group" class="hidden flex space-x-2">
+                        <div class="flex-1">
+                            <input type="number" id="height_ft" min="3" max="8" placeholder="Feet (e.g. 5)" class="w-full">
+                        </div>
+                        <div class="flex-1">
+                            <input type="number" id="height_in" min="0" max="11" placeholder="Inches (e.g. 9)" class="w-full">
+                        </div>
+                    </div>
+                </label>
+
+                <!-- Neck Circumference Input -->
+                <div id="neck-input-group">
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-sm font-bold text-white">Neck Circumference (<span id="neck-unit-label">cm</span>)</label>
+                        <button type="button" id="info-neck-btn" class="text-gray-400 hover:text-white transition duration-150 p-1" aria-label="Information on measuring neck">
+                            <i data-lucide="info" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div id="neck_cm_group">
+                        <input type="number" id="neck_cm" min="20" max="70" step="0.1" placeholder="e.g. 40.0 cm" class="w-full">
+                    </div>
+                    <div id="neck_in_group" class="hidden">
+                        <input type="number" id="neck_in" min="8" max="27" step="0.1" placeholder="e.g. 15.7 in" class="w-full">
+                    </div>
+                </div>
+
+                <!-- Waist Circumference Input -->
+                <div id="waist-input-group">
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-sm font-bold text-white">Waist Circumference (<span id="waist-unit-label">cm</span>)</label>
+                        <button type="button" id="info-waist-btn" class="text-gray-400 hover:text-white transition duration-150 p-1" aria-label="Information on measuring waist">
+                            <i data-lucide="info" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div id="waist_cm_group">
+                        <input type="number" id="waist_cm" min="50" max="150" step="0.1" placeholder="e.g. 90.0 cm" class="w-full">
+                    </div>
+                    <div id="waist_in_group" class="hidden">
+                        <input type="number" id="waist_in" min="20" max="60" step="0.1" placeholder="e.g. 35.4 in" class="w-full">
+                    </div>
+                </div>
+                
+                <!-- Hip Circumference Input (Female Only) -->
+                <div id="hip-input-container" class="input-group-transition">
+                    <div class="flex justify-between items-center mb-1">
+                        <label class="block text-sm font-bold text-white">Hip Circumference (<span id="hip-unit-label">cm</span>) - Women Only</label>
+                        <button type="button" id="info-hip-btn" class="text-gray-400 hover:text-white transition duration-150 p-1" aria-label="Information on measuring hip">
+                            <i data-lucide="info" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div id="hip_cm_group">
+                        <input type="number" id="hip_cm" min="60" max="160" step="0.1" placeholder="e.g. 100.0 cm" class="w-full">
+                    </div>
+                    <div id="hip_in_group" class="hidden">
+                        <input type="number" id="hip_in" min="24" max="63" step="0.1" placeholder="e.g. 39.4 in" class="w-full">
+                    </div>
+                </div>
+
+
+                <button type="submit" id="calculate-btn" class="w-full mt-6 py-4 bg-white text-black text-xl font-bold uppercase rounded-sm hover:opacity-80 transition-opacity shadow-lg shadow-white/20">
+                    Calculate Bodyfat
+                </button>
+            </form>
+
+            <!-- Results Display -->
+            <div id="results" class="hidden mt-8 pt-6 border-t border-gray-700 space-y-4">
+                <h3 class="text-xl font-bold uppercase tracking-wider mb-2 text-center">Estimated Body Composition</h3>
+                
+                <div class="p-4 border border-white rounded-lg text-center bg-[#111111] shadow-xl">
+                    <p class="text-sm uppercase text-gray-400">Body Fat Percentage</p>
+                    <p class="text-5xl font-brand font-bold mt-1" id="bf-percentage-main">
+                        <span id="bf-percentage" class="text-white">0.0%</span>
+                    </p>
+                    
+                    <!-- Display Traditional Category first, as requested -->
+                    <p class="text-lg font-bold mt-1">Category: <span id="bf-traditional-category" class="text-white"></span></p>
+
+                    <!-- Coaching Level content removed. Data stored in hidden element for copy function -->
+                    <span id="bf-coaching-category-name" class="hidden"></span> 
+
+                </div>
+                
+                <div class="pt-2 space-y-2 text-white">
+                    <div class="flex justify-between items-center py-2 border-b border-gray-700">
+                        <span class="text-sm font-medium text-gray-400">Fat Mass:</span>
+                        <span class="text-base font-bold text-white" id="fat-mass"></span>
+                    </div>
+                    <div class="flex justify-between items-center py-2 border-b border-gray-700">
+                        <span class="text-sm font-medium text-gray-400">Lean Body Mass:</span>
+                        <span class="text-base font-bold text-white" id="lean-mass"></span>
+                    </div>
+                </div>
+                
+                <div id="bf-analysis" class="mt-4 pt-4 border-t border-gray-700 text-sm text-gray-300 space-y-2">
+                    <!-- Analysis content generated here -->
+                </div>
+
+                <div class="flex space-x-3 mt-6 pt-4 border-t border-gray-700">
+                    <button type="button" id="copy-results-btn" class="flex-1 flex items-center justify-center py-3 px-3 text-sm font-bold uppercase text-black bg-white rounded-sm hover:opacity-80 transition-opacity">
+                        <i data-lucide="clipboard-copy" class="w-4 h-4 mr-2"></i>
+                        Copy Results
+                    </button>
+                    <button type="button" id="reset-btn" class="flex-1 flex items-center justify-center py-3 px-3 text-sm font-bold uppercase tracking-wider text-gray-400 border border-gray-700 rounded-sm hover:opacity-100 transition-opacity">
+                        <i data-lucide="rotate-ccw" class="w-4 h-4 mr-2"></i>
+                        Recalculate
+                    </button>
+                </div>
+            </div>
+            
+            <p id="bodyfat-error" class="text-center p-3 mt-4 text-sm font-medium rounded-lg text-red-400 bg-red-900/20 border border-red-800 hidden">
+                <!-- Notifications/Errors displayed here -->
+            </p>
+        </div>
+    </main>
+
+    <footer class="w-full text-center py-6 text-gray-600 text-xs">
+        <p>&copy; 2024 Circular Roots Coaching. All Rights Reserved.</p>
+    </footer>
+
+    <!-- Modals for Measurement Info (Neck) -->
+    <div id="neck-info-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title-neck" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-black bg-opacity-75 transition-opacity" aria-hidden="true" id="modal-backdrop-neck"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-[#111111] text-white rounded-xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full w-full max-w-sm mx-auto">
+                <div class="bg-[#111111] p-6 sm:p-8">
+                    <div class="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
+                        <h3 class="text-lg font-bold uppercase" id="modal-title-neck">Measure Neck Circumference</h3>
+                        <button type="button" id="modal-close-neck-btn" class="text-gray-400 hover:text-white p-1 transition duration-150 rounded-full">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-4 text-sm text-gray-300">
+                        <p class="font-bold text-white mb-1">Instructions:</p>
+                        <ul class="text-sm list-disc list-inside space-y-2 ml-2">
+                            <li>Stand upright with your head facing forward.</li>
+                            <li>Place the tape measure just below the **larynx (Adam's apple)**, ensuring the tape measure is **level** and not slanted up or down.</li>
+                            <li>Do not pull the tape tight; allow it to rest gently on the skin.</li>
+                            <li>Take the measurement on a **normal exhale**.</li>
+                        </ul>
+                         <div class="p-3 rounded-lg bg-gray-900 text-center text-gray-400 mt-4">
+                            <i data-lucide="scan-face" class="w-10 h-10 mx-auto mb-2 text-white"></i>
+                            <p>Measure at the smallest circumference point, just below the larynx.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modals for Measurement Info (Waist) -->
+    <div id="waist-info-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title-waist" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-black bg-opacity-75 transition-opacity" aria-hidden="true" id="modal-backdrop-waist"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-[#111111] text-white rounded-xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full w-full max-w-sm mx-auto">
+                <div class="bg-[#111111] p-6 sm:p-8">
+                    <div class="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
+                        <h3 class="text-lg font-bold uppercase" id="modal-title-waist">Measure Waist Circumference</h3>
+                        <button type="button" id="modal-close-waist-btn" class="text-gray-400 hover:text-white p-1 transition duration-150 rounded-full">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-4 text-sm text-gray-300">
+                        <p class="font-bold text-white mb-1">Instructions:</p>
+                        <ul class="text-sm list-disc list-inside space-y-2 ml-2">
+                            <li>For **men and women**, measure horizontally around the abdomen at the level of the **navel (belly button)**.</li>
+                            <li>Ensure the tape measure is **level** all the way around the body.</li>
+                            <li>Take the measurement on a **normal exhale**.</li>
+                        </ul>
+                        <div class="p-3 rounded-lg bg-gray-900 text-center text-gray-400 mt-4">
+                            <i data-lucide="ruler" class="w-10 h-10 mx-auto mb-2 text-white"></i>
+                            <p>Measure horizontally at the navel level (belly button).</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modals for Measurement Info (Hip) -->
+    <div id="hip-info-modal" class="hidden fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title-hip" role="dialog" aria-modal="true">
+        <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+            <div class="fixed inset-0 bg-black bg-opacity-75 transition-opacity" aria-hidden="true" id="modal-backdrop-hip"></div>
+            <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
+            <div class="inline-block align-bottom bg-[#111111] text-white rounded-xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full w-full max-w-sm mx-auto">
+                <div class="bg-[#111111] p-6 sm:p-8">
+                    <div class="flex justify-between items-center mb-4 border-b border-gray-700 pb-2">
+                        <h3 class="text-lg font-bold uppercase" id="modal-title-hip">Measure Hip Circumference (Female Only)</h3>
+                        <button type="button" id="modal-close-hip-btn" class="text-gray-400 hover:text-white p-1 transition duration-150 rounded-full">
+                            <i data-lucide="x" class="w-5 h-5"></i>
+                        </button>
+                    </div>
+                    <div class="space-y-4 text-sm text-gray-300">
+                        <p class="font-bold text-white mb-1">Instructions:</p>
+                        <ul class="text-sm list-disc list-inside space-y-2 ml-2">
+                            <li>This measurement is **only required for females**.</li>
+                            <li>Measure horizontally around the **widest part of the hips/buttocks**.</li>
+                            <li>Ensure the tape measure is level.</li>
+                        </ul>
+                        <div class="p-3 rounded-lg bg-gray-900 text-center text-gray-400 mt-4">
+                            <i data-lucide="gauge" class="w-10 h-10 mx-auto mb-2 text-white"></i>
+                            <p>Measure horizontally at the widest part of the hips/buttocks.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const form = document.getElementById('calculator-form');
+            const resultsDiv = document.getElementById('results');
+            const genderSelect = document.getElementById('gender');
+            const hipInputContainer = document.getElementById('hip-input-container');
+            const errorDiv = document.getElementById('bodyfat-error');
+            
+            // MASTER UNIT STATE: 'metric' (default) or 'imperial'
+            let unitSystem = 'metric'; 
+            const masterToggle = document.getElementById('master-toggle');
+            const toggleSpan = masterToggle.querySelector('span');
+            const metricLabel = document.getElementById('unit-label-metric');
+            const imperialLabel = document.getElementById('unit-label-imperial');
+
+
+            // --- Unit Group Elements ---
+            const groups = {
+                weight: { metric: document.getElementById('weight_kg_group'), imperial: document.getElementById('weight_lbs_group') },
+                height: { metric: document.getElementById('height_cm_group'), imperial: document.getElementById('height_ft_in_group') },
+                neck: { metric: document.getElementById('neck_cm_group'), imperial: document.getElementById('neck_in_group') },
+                waist: { metric: document.getElementById('waist_cm_group'), imperial: document.getElementById('waist_in_group') },
+                hip: { metric: document.getElementById('hip_cm_group'), imperial: document.getElementById('hip_in_group') }
+            };
+
+            // --- Label Elements ---
+            const labels = {
+                weight: document.getElementById('weight-unit-label'),
+                height: document.getElementById('height-unit-label'),
+                neck: document.getElementById('neck-unit-label'),
+                waist: document.getElementById('waist-unit-label'),
+                hip: document.getElementById('hip-unit-label')
+            };
+
+            // --- Input Elements ---
+            const inputs = {
+                weight_kg: document.getElementById('weight_kg'),
+                weight_lbs: document.getElementById('weight_lbs'),
+                height_cm: document.getElementById('height_cm'),
+                height_ft: document.getElementById('height_ft'),
+                height_in: document.getElementById('height_in'),
+                neck_cm: document.getElementById('neck_cm'),
+                neck_in: document.getElementById('neck_in'),
+                waist_cm: document.getElementById('waist_cm'),
+                waist_in: document.getElementById('waist_in'),
+                hip_cm: document.getElementById('hip_cm'),
+                hip_in: document.getElementById('hip_in')
+            };
+
+
+            // --- Utility Functions ---
+
+            /**
+             * Shows a temporary, non-blocking notification message.
+             */
+            function showNotification(message, type) {
+                // Determine text and border color based on type
+                const baseClasses = 'text-center p-3 mt-4 text-sm font-medium rounded-lg transition-opacity duration-300';
+                let typeClasses = '';
+
+                if (type === 'error') {
+                    typeClasses = 'text-red-400 bg-red-900/20 border border-red-800';
+                } else { // 'success'
+                    typeClasses = 'text-green-400 bg-green-900/20 border border-green-800';
+                }
+
+                errorDiv.className = baseClasses + ' ' + typeClasses;
+                errorDiv.textContent = message;
+                errorDiv.classList.remove('hidden');
+                
+                // Hide after 5 seconds (non-blocking)
+                setTimeout(() => {
+                    errorDiv.classList.add('hidden');
+                }, 5000);
+            }
+            
+            /**
+             * Handles opening and closing for all modals.
+             */
+            function setupModal(infoBtnId, modalId, closeBtnId, backdropId) {
+                const infoBtn = document.getElementById(infoBtnId);
+                const modal = document.getElementById(modalId);
+                const closeBtn = document.getElementById(closeBtnId);
+                const backdrop = document.getElementById(backdropId);
+
+                const showModal = () => modal.classList.remove('hidden');
+                const hideModal = () => modal.classList.add('hidden');
+
+                if (infoBtn) infoBtn.addEventListener('click', showModal);
+                if (closeBtn) closeBtn.addEventListener('click', hideModal);
+                if (backdrop) backdrop.addEventListener('click', hideModal);
+            }
+
+            // --- Modal Setup ---
+            setupModal('info-neck-btn', 'neck-info-modal', 'modal-close-neck-btn', 'modal-backdrop-neck');
+            setupModal('info-waist-btn', 'waist-info-modal', 'modal-close-waist-btn', 'modal-backdrop-waist');
+            setupModal('info-hip-btn', 'hip-info-modal', 'modal-close-hip-btn', 'modal-backdrop-hip');
+
+
+            // --- Master Unit Toggle Logic ---
+
+            /**
+             * Updates the required attribute and visibility for all input fields based on unitSystem and gender.
+             */
+            function updateUnitUI() {
+                const isMetric = unitSystem === 'metric';
+                const isFemale = genderSelect.value === 'female';
+                
+                // Hide error and results on unit/gender change
+                errorDiv.classList.add('hidden');
+                resultsDiv.classList.add('hidden');
+
+
+                // 1. Update Master Toggle Visuals
+                masterToggle.setAttribute('aria-checked', isMetric ? 'false' : 'true');
+                masterToggle.classList.toggle('bg-white', !isMetric);
+                masterToggle.classList.toggle('bg-gray-600', isMetric);
+                toggleSpan.classList.toggle('translate-x-5', !isMetric);
+                toggleSpan.classList.toggle('translate-x-0', isMetric);
+                    
+                metricLabel.classList.toggle('font-bold', isMetric);
+                metricLabel.classList.toggle('text-white', isMetric);
+                metricLabel.classList.toggle('font-medium', !isMetric);
+                metricLabel.classList.toggle('text-gray-400', !isMetric);
+                
+                imperialLabel.classList.toggle('font-bold', !isMetric);
+                imperialLabel.classList.toggle('text-white', !isMetric);
+                imperialLabel.classList.toggle('font-medium', isMetric);
+                imperialLabel.classList.toggle('text-gray-400', isMetric);
+
+
+                // 2. Update all Labels, Visibility, and Placeholders
+                
+                // Weight (kg / lbs)
+                labels.weight.textContent = isMetric ? 'kg' : 'lbs';
+                groups.weight.metric.classList.toggle('hidden', !isMetric);
+                groups.weight.imperial.classList.toggle('hidden', isMetric);
+                inputs.weight_kg.required = isMetric;
+                inputs.weight_lbs.required = !isMetric;
+
+                // Height (cm / ft-in)
+                labels.height.textContent = isMetric ? 'cm' : 'ft/in';
+                groups.height.metric.classList.toggle('hidden', !isMetric);
+                groups.height.imperial.classList.toggle('hidden', isMetric);
+                inputs.height_cm.required = isMetric;
+                inputs.height_ft.required = !isMetric;
+                inputs.height_in.required = !isMetric;
+
+                // Circumference (cm / in)
+                const circUnitLabel = isMetric ? 'cm' : 'in';
+                labels.neck.textContent = circUnitLabel;
+                labels.waist.textContent = circUnitLabel;
+                labels.hip.textContent = circUnitLabel;
+
+                for (const key of ['neck', 'waist', 'hip']) {
+                    groups[key].metric.classList.toggle('hidden', !isMetric);
+                    groups[key].imperial.classList.toggle('hidden', isMetric);
+
+                    // Set required based on unit system and gender for hip
+                    const isRequired = (key !== 'hip') || (key === 'hip' && isFemale);
+                    
+                    inputs[`${key}_cm`].required = isMetric && isRequired;
+                    inputs[`${key}_in`].required = !isMetric && isRequired;
+                }
+                
+                // 3. Toggle Hip visibility based on gender 
+                if (isFemale) {
+                    hipInputContainer.classList.add('active'); // Show hip container
+                } else {
+                    hipInputContainer.classList.remove('active'); // Hide hip container
+                    // Clear hip input values when hidden
+                    inputs.hip_cm.value = '';
+                    inputs.hip_in.value = '';
+                }
+            }
+
+            // Event listeners
+            masterToggle.addEventListener('click', () => {
+                unitSystem = unitSystem === 'metric' ? 'imperial' : 'metric';
+                updateUnitUI();
+            });
+
+            genderSelect.addEventListener('change', updateUnitUI);
+            
+            // Initial load setup
+            updateUnitUI(); 
+
+            /**
+             * Helper function to convert an array of strings into an HTML list,
+             * applying markdown bolding conversion to the content.
+             */
+            const createListItems = (items) => items.map(item => {
+                // Apply bold conversion to each list item content
+                const contentHtml = item.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                return `<li>${contentHtml}</li>`;
+            }).join('');
+
+
+            /**
+             * Determines the body fat category, color, supportive message, tracking guidance, and next steps 
+             * based on gender and BF%.
+             * Includes both Traditional and Coaching categories.
+             */
+            function getAnalysisAndMessage(gender, bfPercentage) {
+                let category = 'N/A'; // Coaching Category (New)
+                let traditionalCategory = 'N/A'; // Traditional Category (Old)
+                let colorClass = 'text-white';
+                let message = 'This is your estimated body fat percentage. Your results depend heavily on accurate measurements. Consistency in how and where you measure is key for tracking progress!';
+                let trackingGuidance = [];
+                let nextSteps = [];
+
+                
+                // Male Body Fat Standards (Approximate)
+                if (gender === 'male') {
+                    if (bfPercentage < 6) {
+                        traditionalCategory = 'Essential Fat / Athletic';
+                        category = 'Highly Defined / Monitoring Required';
+                        colorClass = 'text-red-500';
+                        message = "Your estimated body fat is at a **highly defined level**. While visually impressive, this range can put stress on metabolic and hormonal systems if not managed carefully. For long-term **durability and health**, we must prioritize adequate caloric intake and recovery to ensure this level is functional, not fragile.";
+                        trackingGuidance = [
+                            'Prioritize non-scale metrics: consistently monitor energy levels, mood, sleep quality, and immune function.',
+                            'Track Heart Rate Variability (HRV) or Resting Heart Rate daily to monitor recovery state and manage overall fatigue.',
+                            'Re-measure BF% infrequently (every 3-4 weeks); focus on how you feel and perform in daily life instead.'
+                        ];
+                        nextSteps = [
+                            'Ensure you are consuming sufficient **healthy fats** to support hormone production and nutrient absorption.',
+                            'Implement scheduled, strategic **rest and deload weeks** to manage central nervous system (CNS) fatigue.',
+                            'Focus 1-2 times per week on mobility and soft tissue work to maintain joint health and **longevity**.'
+                        ];
+                    } else if (bfPercentage <= 13) {
+                        traditionalCategory = 'Athletic';
+                        category = 'High Functional Fitness / Optimal Health';
+                        colorClass = 'text-green-500';
+                        message = "You are in an **optimal range for robust health and function**! This composition is fantastic for maintaining strength, cardiovascular fitness, and overall **durability**. To maximize your GPP and health span, the focus is on optimizing your recovery and maintaining consistency in challenging, varied movement.";
+                        trackingGuidance = [
+                            'Focus on functional performance: track ability to perform daily activities with ease (e.g., carrying groceries, climbing stairs).',
+                            'Use a sleep tracker to monitor sleep quality and aim for consistent 7-9 hours to maximize recovery and GPP.',
+                            'Measure circumferences/BF% every 14 days, primarily to confirm a stable, healthy trend.'
+                        ];
+                        nextSteps = [
+                            'Continue maximizing **Progressive Overload** in your foundational strength movements (squats, pushes, pulls).',
+                            'Integrate specific movement variability and balance drills 1-2 times per week for improved **longevity** and injury resilience.',
+                            'Prioritize whole, nutrient-dense foods to support energy and metabolic health.'
+                        ];
+                    } else if (bfPercentage <= 17) {
+                        traditionalCategory = 'Fitness';
+                        category = 'Excellent Base / Building Strength';
+                        colorClass = 'text-emerald-500';
+                        message = "Fantastic! You are in a **prime range for balancing health, strength, and longevity**. This is the perfect zone to maximize **General Physical Preparedness (GPP)**. Your goal is to continue building functional strength and muscle mass, which acts as a protective shield for your joints and metabolic health.";
+                        trackingGuidance = [
+                            'Track the feeling of **ease and competence** in your daily life (e.g., faster recovery from a demanding day).',
+                            'Monitor BF% and weight every 7-10 days to ensure a positive trend (stable weight, decreasing waist size is ideal).',
+                            'Keep a simple log of your **protein intake** for 3-5 days to ensure you are consistently fueling muscle repair.'
+                        ];
+                        nextSteps = [
+                            'Commit to 3-4 sessions of structured, challenging **resistance training** per week (focus on compound movements).',
+                            'Establish a consistent sleep schedule to support hormonal balance and recovery.',
+                            'Incorporate light, low-impact conditioning (e.g., walking, cycling) daily to enhance cardiovascular **fitness**.'
+                        ];
+                    } else if (bfPercentage <= 24) {
+                        traditionalCategory = 'Acceptable';
+                        category = 'Healthy Foundation / Focused Improvement';
+                        colorClass = 'text-yellow-500';
+                        message = "This is a **strong, healthy baseline**! If your goal is improved **fitness, GPP, or mobility**, the focus shifts to **increasing activity consistency** and refining nutrition. You have a solid platform; now let’s maximize fat reduction while building the lean muscle necessary for **durability and health**.";
+                        trackingGuidance = [
+                            'Measure your BF% and weight weekly, first thing in the morning before eating or drinking.',
+                            'Track daily steps: establish a baseline and strive to increase it by 500-1000 steps weekly.',
+                            'Monitor non-scale metrics: track waist size reduction and the feeling of improved energy throughout the afternoon.'
+                        ];
+                        nextSteps = [
+                            'Commit to 3 sessions of structured **resistance training** per week to build foundational strength.',
+                            'Increase daily protein intake: aim for 0.7-0.9 grams per pound of body weight to support lean mass.',
+                            'Incorporate 30 minutes of low-intensity steady-state cardio (LISS) 3-4 times per week to boost metabolic health and aid recovery.'
+                        ];
+                    } else { // > 24
+                        traditionalCategory = 'High/Obese'; // UPDATED CATEGORY
+                        category = 'Prioritizing Health & Movement';
+                        colorClass = 'text-orange-500';
+                        message = "This result gives us a clear **starting point for prioritizing your metabolic health and movement capacity**. This is not a judgment, but simply data. Your primary focus should be on **Phase 1: Establishing Sustainable Consistency**. Adherence to your coach's program, optimizing hydration, and consistent, gentle movement will yield the most immediate and profound results for **health and longevity**.";
+                        trackingGuidance = [
+                            'Track adherence to your hydration and foundational movement goals using a simple **Habit Tracker**.',
+                            'Monitor water intake and track adherence to your provided basic nutrition schedule.',
+                            'Track how you feel after light movement (e.g., reduced joint pain, increased mobility).'
+                        ];
+                        nextSteps = [
+                            'Start with 15-20 minutes of daily walking or low-impact cardio as your non-negotiable movement goal.',
+                            'Commit to drinking at least 8 glasses of water (2 liters) daily, scheduled around your meals.',
+                            'Focus on adding **one high-protein food source** (e.g., protein shake, eggs) and a **serving of vegetables** to two of your daily meals.'
+                        ];
+                    }
+                } else { // Female Body Fat Standards (Approximate)
+                    if (bfPercentage < 14) {
+                        traditionalCategory = 'Essential Fat / Athletic';
+                        category = 'Highly Defined / Health & Hormone Focus';
+                        colorClass = 'text-red-500';
+                        message = "Your estimated body fat is at a **very low level of leanness**. For women, maintaining essential fat is critical for hormonal balance, reproductive function, and bone density—all cornerstones of **longevity**. We must prioritize **caloric sufficiency and strategic recovery** to ensure this high level of definition is sustainable and does not compromise long-term health.";
+                        trackingGuidance = [
+                            'Track the regularity and quality of your menstrual cycle (if applicable) as a primary metabolic health indicator.',
+                            'Monitor daily energy levels, mood, and any joint discomfort (indicators of overtraining/under-fueling).',
+                            'Focus on performance gains and feeling of strength, rather than strictly chasing leanness metrics.'
+                        ];
+                        nextSteps = [
+                            'Ensure adequate intake of **healthy fats** (e.g., avocados, fatty fish, olive oil) to support hormone production.',
+                            'Prioritize stress reduction techniques and implement **structured deload weeks** to prevent physiological strain.',
+                            'Consult with your coach to monitor for symptoms of RED-S (Relative Energy Deficiency in Sport) or hormonal imbalance.'
+                        ];
+                    } else if (bfPercentage <= 20) {
+                        traditionalCategory = 'Athletic';
+                        category = 'High Functional Fitness / Optimal Health';
+                        colorClass = 'text-green-500';
+                        message = "Excellent work! This **functional fitness range** means you are conditioned for peak health, robust strength, and high energy. This level supports great **durability** and is fantastic for GPP. Concentrate on **compound functional strength** and ensure your recovery protocols match your training intensity.";
+                        trackingGuidance = [
+                            'Track your ability to lift or move weight safely and progressively (e.g., log weight and reps for squat/deadlift).',
+                            'Monitor daily energy levels and strategically adjust carbohydrate timing to fuel intense workouts.',
+                            'Track the consistency of hitting your protein intake goal (crucial for muscle and skeletal health).'
+                        ];
+                        nextSteps = [
+                            'Incorporate 1-2 sessions of heavy resistance training focusing on functional compound movements (e.g., deadlifts, carries).',
+                            'Refine **nutrient timing**: ensure proper fueling (carbs and protein) before and after challenging GPP sessions.',
+                            'Focus on active mobility and injury prehabilitation work to enhance **durability**.'
+                        ];
+                    } else if (bfPercentage <= 24) {
+                        traditionalCategory = 'Fitness';
+                        category = 'Excellent Base / Building Strength';
+                        colorClass = 'text-emerald-500';
+                        message = "You're in the **Excellent Health range**! This level is ideal for overall well-being and is the **perfect zone for building functional strength**. Focus on **progressive strength training** to support bone density and muscle mass, which are key drivers for long-term **longevity** and metabolic health.";
+                        trackingGuidance = [
+                            'Track **progressive overload**: actively strive to increase load or reps in your foundational lifts each week.',
+                            'Monitor BF% and weight every 7-10 days to observe body recomposition (stable weight with shrinking waist is a win).',
+                            'Track sleep consistency and quality (aim for 7-8 hours minimum) as poor sleep halts progress.'
+                        ];
+                        nextSteps = [
+                            'Commit to lifting challenging weights 3 times per week, focusing on strength and muscle density.',
+                            'Establish a consistent daily caloric intake and track adherence 5 days a week for metabolic support.',
+                            'Incorporate 1-2 days of dedicated high-intensity conditioning (e.g., circuits, carries) to maximize **GPP**.'
+                        ];
+                    } else if (bfPercentage <= 31) {
+                        traditionalCategory = 'Acceptable';
+                        category = 'Healthy Foundation / Focused Improvement';
+                        colorClass = 'text-yellow-500';
+                        message = "Your results fall into the healthy **Acceptable range**. This is a great starting platform! To improve your **fitness, GPP, and mobility**, your plan should emphasize increasing lean muscle mass through **progressive resistance training** and achieving **superior dietary consistency**, specifically around protein intake.";
+                        trackingGuidance = [
+                            'Track the ratio of change: look for a decrease in waist size and maintenance/increase in hip size.',
+                            'Measure BF% and weight every 7 days (morning check) to identify trends and adherence success.',
+                            'Track compliance with 3 key habits (e.g., hitting protein goal, completing workout, 8 glasses of water).'
+                        ];
+                        nextSteps = [
+                            'Commit to 3-4 structured strength training sessions weekly (prioritize lifting for bone and muscle health).',
+                            'Focus on **protein intake** (e.g., 20-30g) at every major meal to support muscle gain.',
+                            'Increase daily NEAT (Non-Exercise Activity Thermogenesis) by aiming for 8,000+ steps daily for metabolic health.'
+                        ];
+                    } else { // > 31
+                        traditionalCategory = 'High/Obese'; // UPDATED CATEGORY
+                        category = 'Prioritizing Health & Movement';
+                        colorClass = 'text-orange-500';
+                        message = "This result gives us a clear **starting point for prioritizing your metabolic health and movement capacity**. This is not a judgment, but simply data. Your primary focus should be on **Phase 1: Establishing Sustainable Consistency**. Adherence to your coach's program, optimizing hydration, and consistent, gentle movement will yield the most immediate and profound results for **health and longevity**.";
+                        trackingGuidance = [
+                            'Focus on a single, primary metric: tracking daily steps (aim for 6k-8k steps).',
+                            'Track non-scale victories: monitoring how your clothing feels or how easily you can maintain energy.',
+                            'Measure circumference every 2 weeks to see gradual, sustained reduction (Waist and Hip).'
+                        ];
+                        nextSteps = [
+                            'Start by incorporating 10-20 minutes of light movement daily (e.g., walking or gentle stretching) immediately post-meal.',
+                            'Commit to drinking 8 cups (2 liters) of water daily, scheduled around your meals.',
+                            'Focus on adding **one serving of high-quality protein** and **one serving of vegetables** to two of your daily meals.'
+                        ];
+                    }
+                }
+
+                return { category, traditionalCategory, colorClass, message, trackingGuidance, nextSteps };
+            }
+
+
+            // --- Core Calculation Logic ---
+
+            form.addEventListener('submit', function(e) {
+                e.preventDefault(); 
+                errorDiv.classList.add('hidden'); // Clear previous errors
+                resultsDiv.classList.add('hidden'); // Hide results until success
+                
+                const gender = genderSelect.value;
+                if (!gender) {
+                    showNotification('Please select a gender.', 'error');
+                    return;
+                }
+
+                // Constants
+                const INCH_TO_CM = 2.54;
+                const KG_TO_LB = 2.20462;
+
+                // Variables for calculation (standardized to Inches and Kilograms)
+                let weightKg;       
+                let heightInches;   
+                let neckInches;     
+                let waistInches;    
+                let hipInches = 0;  
+                
+                // --- 1. Gather Input and Convert to Standard Units (Inches & Kilograms) ---
+                
+                // Weight Conversion (to KG)
+                if (unitSystem === 'metric') {
+                    weightKg = parseFloat(inputs.weight_kg.value); 
+                } else {
+                    const weightLbs = parseFloat(inputs.weight_lbs.value);
+                    weightKg = weightLbs / KG_TO_LB;
+                }
+
+                // Height Conversion (to Inches)
+                if (unitSystem === 'metric') {
+                    const heightCm = parseFloat(inputs.height_cm.value);
+                    heightInches = heightCm / INCH_TO_CM;
+                } else {
+                    const heightFt = parseFloat(inputs.height_ft.value);
+                    const heightIn = parseFloat(inputs.height_in.value) || 0;
+                    heightInches = (heightFt * 12) + heightIn;
+                }
+
+                // Circumference Conversion (to Inches)
+                if (unitSystem === 'metric') {
+                    neckInches = parseFloat(inputs.neck_cm.value) / INCH_TO_CM;
+                    waistInches = parseFloat(inputs.waist_cm.value) / INCH_TO_CM;
+                    if (gender === 'female') {
+                        hipInches = parseFloat(inputs.hip_cm.value) / INCH_TO_CM;
+                    }
+
+                } else { // Imperial
+                    neckInches = parseFloat(inputs.neck_in.value);
+                    waistInches = parseFloat(inputs.waist_in.value);
+                    if (gender === 'female') {
+                        hipInches = parseFloat(inputs.hip_in.value);
+                    }
+                }
+
+                // --- 2. Input Validation ---
+                if (isNaN(weightKg) || isNaN(heightInches) || isNaN(neckInches) || isNaN(waistInches) || 
+                    weightKg <= 0 || heightInches <= 0 || neckInches <= 0 || waistInches <= 0) 
+                {
+                    showNotification('Please fill out all required fields with valid positive numbers.', 'error');
+                    return;
+                }
+                if (gender === 'female' && (isNaN(hipInches) || hipInches <= 0)) {
+                    showNotification('Please enter a valid Hip Circumference for females.', 'error');
+                    return;
+                }
+
+                
+                // --- 3. Calculate Body Fat Percentage (BF%) using US Navy Formula (Inputs in Inches) ---
+                
+                let bfPercentage = 0;
+                
+                if (gender === 'male') {
+                    // Male BF%: 86.010 * log10(waist - neck) - 70.041 * log10(height) + 36.76
+                    const measurementDifference = waistInches - neckInches;
+                    if (measurementDifference <= 0) {
+                        showNotification('Waist circumference must be greater than neck circumference for a valid male calculation.', 'error');
+                        return;
+                    }
+                    // Math.log10 is used for log base 10
+                    bfPercentage = 86.010 * Math.log10(measurementDifference) - 70.041 * Math.log10(heightInches) + 36.76;
+
+                } else if (gender === 'female') {
+                    // Female BF%: 163.205 * log10(waist + hip - neck) - 97.684 * log10(height) - 78.387
+                    const measurementSum = waistInches + hipInches - neckInches;
+                    if (measurementSum <= 0) {
+                        showNotification('Waist + Hip circumference must be greater than neck circumference for a valid female calculation.', 'error');
+                        return;
+                    }
+                    bfPercentage = 163.205 * Math.log10(measurementSum) - 97.684 * Math.log10(heightInches) - 78.387;
+                }
+                
+                // Clamp BF% between 5% and 50% for realistic output
+                bfPercentage = Math.max(5, Math.min(50, bfPercentage));
+
+                // --- 4. Calculate Fat Mass (FM) and Lean Body Mass (LBM) in User's Unit ---
+                const bfRatio = bfPercentage / 100;
+                
+                let fatMass, leanMass;
+                let unitLabel;
+
+                // Use the selected weight unit for mass calculation display
+                if (unitSystem === 'metric') {
+                    fatMass = weightKg * bfRatio;
+                    leanMass = weightKg - fatMass;
+                    unitLabel = 'kg';
+                } else {
+                    const weightLbs = weightKg * KG_TO_LB;
+                    fatMass = weightLbs * bfRatio;
+                    leanMass = weightLbs - fatMass;
+                    unitLabel = 'lbs';
+                }
+                
+                // --- 5. Display Results ---
+                const bfFormatted = bfPercentage.toFixed(1);
+                const fmFormatted = fatMass.toFixed(1);
+                const lbmFormatted = leanMass.toFixed(1);
+
+                // Get analysis and message
+                const analysis = getAnalysisAndMessage(gender, bfPercentage);
+
+                // Update results elements
+                const bfPercentageElement = document.getElementById('bf-percentage');
+                bfPercentageElement.textContent = `${bfFormatted}%`; 
+                
+                // Set the Traditional Category (Requested to be after "Category:")
+                const traditionalCategoryElement = document.getElementById('bf-traditional-category');
+                traditionalCategoryElement.textContent = analysis.traditionalCategory;
+
+                // Set the Coaching Category (Used for the guidance/color-coding)
+                const coachingCategoryElement = document.getElementById('bf-coaching-category-name');
+                coachingCategoryElement.textContent = analysis.category;
+                
+                // Remove existing color classes and add the new one for the Coaching Level
+                coachingCategoryElement.className = 'hidden'; // Ensure it's hidden now
+                // Even though hidden, we update the class for the color in case it's used elsewhere, but primarily the text is for the copy function
+
+                document.getElementById('fat-mass').textContent = `${fmFormatted} ${unitLabel}`;
+                document.getElementById('lean-mass').textContent = `${lbmFormatted} ${unitLabel}`;
+                
+                // Display analysis message
+                const analysisDiv = document.getElementById('bf-analysis');
+                
+                // CRITICAL STEP: Replace markdown bolding with strong tags for HTML display
+                const messageHtml = analysis.message.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>');
+                
+                // --- Updated Structure for Flow (Interpretation -> Tracking -> Action) ---
+                analysisDiv.innerHTML = `
+                    <!-- 1. Support & Guidance (Interpretation) -->
+                    <h4 class="text-base font-bold uppercase text-white mb-3">
+                        Support & Guidance: <span class="${analysis.colorClass}">${analysis.category}</span>
+                    </h4>
+                    
+                    <!-- Main guidance paragraph (linked to the category) -->
+                    <p class="text-sm text-gray-400 mb-6 pb-4 border-b border-gray-700">${messageHtml}</p>
+                    
+                    <!-- 2. Tracking & Consistency (How to Measure Progress) -->
+                    <div class="space-y-1 pt-2"> 
+                        <h4 class="font-bold text-base text-white mb-3 uppercase flex items-center">
+                             <i data-lucide="line-chart" class="w-4 h-4 mr-2 text-gray-400"></i>
+                             Tracking & Durability
+                        </h4>
+                        <ul class="text-xs text-gray-500 list-disc list-inside space-y-2 ml-2">
+                            ${createListItems(analysis.trackingGuidance)}
+                        </ul>
+                    </div>
+
+                    <!-- 3. Next Steps (Actionable Plan) -->
+                    <div class="space-y-1 pt-4 border-t border-gray-800 mt-6"> 
+                        <h4 class="font-bold text-base text-white mb-3 uppercase flex items-center">
+                            <i data-lucide="rocket" class="w-4 h-4 mr-2 text-gray-400"></i>
+                            Next Steps for GPP & Longevity
+                        </h4>
+                        <ul class="text-xs text-gray-500 list-disc list-inside space-y-2 ml-2">
+                            ${createListItems(analysis.nextSteps)}
+                        </ul>
+                    </div>
+                `;
+
+
+                resultsDiv.classList.remove('hidden');
+                
+                // Re-create icons for the newly added result sections
+                lucide.createIcons();
+
+                // Store results for copying
+                resultsDiv.dataset.bf = bfFormatted;
+                resultsDiv.dataset.fm = fmFormatted;
+                resultsDiv.dataset.lbm = lbmFormatted;
+                resultsDiv.dataset.unit = unitLabel;
+
+                // Scroll to results for better mobile UX
+                resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            });
+
+
+            // --- Reset and Copy Functions ---
+
+            /**
+             * Resets the entire calculator form and hides results.
+             */
+            function resetCalculator() {
+                form.reset();
+                resultsDiv.classList.add('hidden');
+                errorDiv.classList.add('hidden');
+                
+                // Reset to initial metric state and update UI
+                unitSystem = 'metric';
+                updateUnitUI(); 
+                showNotification('Calculator reset successfully.', 'success');
+                // Scroll back to the top of the form
+                document.body.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            /**
+             * Copies the calculated results to the clipboard using document.execCommand('copy').
+             */
+            function copyResults() {
+                const bf = resultsDiv.dataset.bf;
+                const fm = resultsDiv.dataset.fm;
+                const lbm = resultsDiv.dataset.lbm;
+                const unit = resultsDiv.dataset.unit;
+                const traditionalCategory = document.getElementById('bf-traditional-category').textContent;
+                // Fetch the coaching category text from the now hidden element for copy function
+                const coachingCategory = document.getElementById('bf-coaching-category-name').textContent; 
+
+                if (!bf) {
+                    showNotification('Please calculate results first.', 'error');
+                    return;
+                }
+
+                const textToCopy = `
+COACH CHRIS | Body Composition Results
+--------------------------------
+Body Fat Percentage: ${bf}%
+Traditional Category: ${traditionalCategory}
+Coaching Category (Focus): ${coachingCategory}
+Fat Mass: ${fm} ${unit}
+Lean Body Mass: ${lbm} ${unit}
+Source: US Navy Body Fat Formula
+Goal Focus: GPP, Health, and Longevity
+                `.trim();
+
+                const textarea = document.createElement('textarea');
+                textarea.value = textToCopy;
+                // Make the textarea invisible and out of sight
+                textarea.style.position = 'fixed'; 
+                textarea.style.opacity = '0'; 
+                document.body.appendChild(textarea);
+                textarea.select();
+
+                try {
+                    document.execCommand('copy');
+                    showNotification('Results copied to clipboard!', 'success');
+                } catch (err) {
+                    console.error('Could not copy text: ', err);
+                    showNotification('Failed to copy results.', 'error');
+                } finally {
+                    document.body.removeChild(textarea);
+                }
+            }
+
+            // Attach event listeners for buttons
+            document.getElementById('reset-btn').addEventListener('click', resetCalculator);
+            document.getElementById('copy-results-btn').addEventListener('click', copyResults);
+        });
+    </script>
+</body>
+</html>
+
