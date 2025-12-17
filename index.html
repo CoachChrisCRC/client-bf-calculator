@@ -201,8 +201,8 @@
                         <span id="bf-percentage" class="text-white">0.0%</span>
                     </p>
                     
-                    <!-- Display Traditional Category first, as requested -->
-                    <p class="text-lg font-bold mt-1">Category: <span id="bf-traditional-category" class="text-white"></span></p>
+                    <!-- Display General Category, as requested -->
+                    <p class="text-lg font-bold mt-1">General Category: <span id="bf-traditional-category" class="text-gray-400"></span></p>
 
                     <!-- Coaching Level content removed. Data stored in hidden element for copy function -->
                     <span id="bf-coaching-category-name" class="hidden"></span> 
@@ -225,7 +225,7 @@
                 </div>
 
                 <div class="flex space-x-3 mt-6 pt-4 border-t border-gray-700">
-                    <button type="button" id="copy-results-btn" class="flex-1 flex items-center justify-center py-3 px-3 text-sm font-bold uppercase text-black bg-white rounded-sm hover:opacity-80 transition-opacity">
+                    <button type="button" id="copy-results-btn" class="flex-1 flex items-center justify-center py-3 px-3 text-sm font-bold uppercase text-black bg-white rounded-sm hover:opacity-80 transition-opacity shadow-lg shadow-white/20">
                         <i data-lucide="clipboard-copy" class="w-4 h-4 mr-2"></i>
                         Copy Results
                     </button>
@@ -242,8 +242,12 @@
         </div>
     </main>
 
-    <footer class="w-full text-center py-6 text-gray-600 text-xs">
+    <!-- Updated Footer with Disclaimer -->
+    <footer class="w-full text-center py-6 text-gray-600 text-xs px-4">
         <p>&copy; 2024 Circular Roots Coaching. All Rights Reserved.</p>
+        <p class="mt-2 text-gray-700 max-w-sm mx-auto">
+            Disclaimer: This calculator provides an estimate based on circumference measurements and the US Navy Body Fat Formula. It is not a substitute for professional medical or body composition analysis. Consult a physician before making major dietary or fitness changes.
+        </p>
     </footer>
 
     <!-- Modals for Measurement Info (Neck) -->
@@ -542,11 +546,11 @@
             /**
              * Determines the body fat category, color, supportive message, tracking guidance, and next steps 
              * based on gender and BF%.
-             * Includes both Traditional and Coaching categories.
+             * Includes both General and Coaching categories (supportive).
              */
             function getAnalysisAndMessage(gender, bfPercentage) {
-                let category = 'N/A'; // Coaching Category (New)
-                let traditionalCategory = 'N/A'; // Traditional Category (Old)
+                let category = 'N/A'; // Coaching Category (New - Supportive)
+                let traditionalCategory = 'N/A'; // General Category (Old - Blunt)
                 let colorClass = 'text-white';
                 let message = 'This is your estimated body fat percentage. Your results depend heavily on accurate measurements. Consistency in how and where you measure is key for tracking progress!';
                 let trackingGuidance = [];
@@ -592,7 +596,7 @@
                         message = "Fantastic! You are in a **prime range for balancing health, strength, and longevity**. This is the perfect zone to maximize **General Physical Preparedness (GPP)**. Your goal is to continue building functional strength and muscle mass, which acts as a protective shield for your joints and metabolic health.";
                         trackingGuidance = [
                             'Track the feeling of **ease and competence** in your daily life (e.g., faster recovery from a demanding day).',
-                            'Monitor BF% and weight every 7-10 days to ensure a positive trend (stable weight, decreasing waist size is ideal).',
+                            'Monitor BF% and weight every **7-10 days** to ensure a positive trend (stable weight, decreasing waist size is ideal).',
                             'Keep a simple log of your **protein intake** for 3-5 days to ensure you are consistently fueling muscle repair.'
                         ];
                         nextSteps = [
@@ -606,7 +610,7 @@
                         colorClass = 'text-yellow-500';
                         message = "This is a **strong, healthy baseline**! If your goal is improved **fitness, GPP, or mobility**, the focus shifts to **increasing activity consistency** and refining nutrition. You have a solid platform; now let’s maximize fat reduction while building the lean muscle necessary for **durability and health**.";
                         trackingGuidance = [
-                            'Measure your BF% and weight weekly, first thing in the morning before eating or drinking.',
+                            'Monitor your BF% and weight every **7-14 days**, first thing in the morning before eating or drinking.',
                             'Track daily steps: establish a baseline and strive to increase it by 500-1000 steps weekly.',
                             'Monitor non-scale metrics: track waist size reduction and the feeling of improved energy throughout the afternoon.'
                         ];
@@ -616,7 +620,7 @@
                             'Incorporate 30 minutes of low-intensity steady-state cardio (LISS) 3-4 times per week to boost metabolic health and aid recovery.'
                         ];
                     } else { // > 24
-                        traditionalCategory = 'High/Obese'; // UPDATED CATEGORY
+                        traditionalCategory = 'High/Obese'; 
                         category = 'Prioritizing Health & Movement';
                         colorClass = 'text-orange-500';
                         message = "This result gives us a clear **starting point for prioritizing your metabolic health and movement capacity**. This is not a judgment, but simply data. Your primary focus should be on **Phase 1: Establishing Sustainable Consistency**. Adherence to your coach's program, optimizing hydration, and consistent, gentle movement will yield the most immediate and profound results for **health and longevity**.";
@@ -669,7 +673,7 @@
                         message = "You're in the **Excellent Health range**! This level is ideal for overall well-being and is the **perfect zone for building functional strength**. Focus on **progressive strength training** to support bone density and muscle mass, which are key drivers for long-term **longevity** and metabolic health.";
                         trackingGuidance = [
                             'Track **progressive overload**: actively strive to increase load or reps in your foundational lifts each week.',
-                            'Monitor BF% and weight every 7-10 days to observe body recomposition (stable weight with shrinking waist is a win).',
+                            'Monitor BF% and weight every **7-10 days** to observe body recomposition (stable weight with shrinking waist is a win).',
                             'Track sleep consistency and quality (aim for 7-8 hours minimum) as poor sleep halts progress.'
                         ];
                         nextSteps = [
@@ -683,8 +687,8 @@
                         colorClass = 'text-yellow-500';
                         message = "Your results fall into the healthy **Acceptable range**. This is a great starting platform! To improve your **fitness, GPP, and mobility**, your plan should emphasize increasing lean muscle mass through **progressive resistance training** and achieving **superior dietary consistency**, specifically around protein intake.";
                         trackingGuidance = [
+                            'Measure BF% and weight every **10-14 days** (morning check) to identify trends and adherence success.',
                             'Track the ratio of change: look for a decrease in waist size and maintenance/increase in hip size.',
-                            'Measure BF% and weight every 7 days (morning check) to identify trends and adherence success.',
                             'Track compliance with 3 key habits (e.g., hitting protein goal, completing workout, 8 glasses of water).'
                         ];
                         nextSteps = [
@@ -693,13 +697,13 @@
                             'Increase daily NEAT (Non-Exercise Activity Thermogenesis) by aiming for 8,000+ steps daily for metabolic health.'
                         ];
                     } else { // > 31
-                        traditionalCategory = 'High/Obese'; // UPDATED CATEGORY
+                        traditionalCategory = 'High/Obese'; 
                         category = 'Prioritizing Health & Movement';
                         colorClass = 'text-orange-500';
                         message = "This result gives us a clear **starting point for prioritizing your metabolic health and movement capacity**. This is not a judgment, but simply data. Your primary focus should be on **Phase 1: Establishing Sustainable Consistency**. Adherence to your coach's program, optimizing hydration, and consistent, gentle movement will yield the most immediate and profound results for **health and longevity**.";
                         trackingGuidance = [
                             'Focus on a single, primary metric: tracking daily steps (aim for 6k-8k steps).',
-                            'Track non-scale victories: monitoring how your clothing feels or how easily you can maintain energy.',
+                            'Monitor non-scale victories: tracking how your clothing feels or how easily you can maintain energy.',
                             'Measure circumference every 2 weeks to see gradual, sustained reduction (Waist and Hip).'
                         ];
                         nextSteps = [
@@ -844,7 +848,7 @@
                 const bfPercentageElement = document.getElementById('bf-percentage');
                 bfPercentageElement.textContent = `${bfFormatted}%`; 
                 
-                // Set the Traditional Category (Requested to be after "Category:")
+                // Set the General Category
                 const traditionalCategoryElement = document.getElementById('bf-traditional-category');
                 traditionalCategoryElement.textContent = analysis.traditionalCategory;
 
@@ -853,8 +857,7 @@
                 coachingCategoryElement.textContent = analysis.category;
                 
                 // Remove existing color classes and add the new one for the Coaching Level
-                coachingCategoryElement.className = 'hidden'; // Ensure it's hidden now
-                // Even though hidden, we update the class for the color in case it's used elsewhere, but primarily the text is for the copy function
+                coachingCategoryElement.className = 'hidden'; 
 
                 document.getElementById('fat-mass').textContent = `${fmFormatted} ${unitLabel}`;
                 document.getElementById('lean-mass').textContent = `${lbmFormatted} ${unitLabel}`;
@@ -869,7 +872,7 @@
                 analysisDiv.innerHTML = `
                     <!-- 1. Support & Guidance (Interpretation) -->
                     <h4 class="text-base font-bold uppercase text-white mb-3">
-                        Support & Guidance: <span class="${analysis.colorClass}">${analysis.category}</span>
+                        Coaching Focus: <span class="${analysis.colorClass}">${analysis.category}</span>
                     </h4>
                     
                     <!-- Main guidance paragraph (linked to the category) -->
@@ -954,8 +957,8 @@
 COACH CHRIS | Body Composition Results
 --------------------------------
 Body Fat Percentage: ${bf}%
-Traditional Category: ${traditionalCategory}
-Coaching Category (Focus): ${coachingCategory}
+General Category: ${traditionalCategory}
+Coaching Focus: ${coachingCategory}
 Fat Mass: ${fm} ${unit}
 Lean Body Mass: ${lbm} ${unit}
 Source: US Navy Body Fat Formula
